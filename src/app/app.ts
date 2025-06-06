@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, Signal, signal } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, Signal, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Editor } from '@tiptap/core';
 import { Bold } from '@tiptap/extension-bold';
@@ -27,18 +27,24 @@ const createEditor = (type: EditorType) => {
 })
 export class App {
 
-  editor = signal<Editor>(createEditor('simple'));
+  private changeDetectorRef = inject(ChangeDetectorRef);
+
+  editor = signal<Editor | null>(createEditor('simple'));
 
   value = '<p>Hello, <strong>Tiptap!</strong></p><img src="https://placehold.co/800x400/6A00F5/white" />';
 
 
   changeEditor(type: EditorType) {
-    this.editor().destroy();
+    this.editor()?.destroy();
+
+    this.editor.set(null);
+    // extra change detection cycle needed to destroy the `tiptap-editor` and avoid reuse
+    this.changeDetectorRef.detectChanges();
 
     this.editor.set(createEditor(type));
   }
 
   ngOnDestroy(): void {
-    this.editor().destroy();
+    this.editor()?.destroy();
   }
 }

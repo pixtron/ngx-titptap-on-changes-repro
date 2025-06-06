@@ -2,4 +2,7 @@
 <button (click)="changeEditor('simple')">Simple Editor</button>
 <button (click)="changeEditor('advanced')">Advanced Editor</button>
 
-<tiptap-editor [editor]="editor()" [(ngModel)]="value"></tiptap-editor>
+
+<ng-container *ngIf="editor() as editor">
+  <tiptap-editor  [editor]="editor" [(ngModel)]="value"></tiptap-editor>
+</ng-container>
